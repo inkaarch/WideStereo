@@ -11,6 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Patch SDK constants & 30cm speaker geometry
+        run: |
+          sed -i '' 's/kAudioDevicePropertyScopeInput/kAudioObjectPropertyScopeInput/g' driver/WideStereoDriver.c src/widestereo_bridge.c
+          sed -i '' 's/kAudioDevicePropertyScopeOutput/kAudioObjectPropertyScopeOutput/g' driver/WideStereoDriver.c src/widestereo_bridge.c
+          sed -i '' 's/kXTCMs   = 0.22f/kXTCMs   = 0.15f/g' driver/WideStereoDriver.c
+
       - name: Build WideStereo.driver (AudioServerPlugIn)
         run: |
           mkdir -p dist/WideStereo.driver/Contents/MacOS
