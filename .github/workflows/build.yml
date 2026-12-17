@@ -1,0 +1,42 @@
+name: Build WideStereo Driver (macOS x86_64)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build WideStereo.driver (AudioServerPlugIn)
+        run: |
+          mkdir -p dist/WideStereo.driver/Contents/MacOS
+          cp driver/Info.plist dist/WideStereo.driver/Contents/Info.plist
+          clang -O3 -bundle -arch x86_64 -mmacosx-version-min=11.0 \
+            driver/WideStereoDriver.c \
+            -framework CoreFoundation \
+            -framework CoreAudio \
+            -lm \
+            -o dist/WideStereo.driver/Contents/MacOS/WideStereo
+          codesign --force --sign - --deep dist/WideStereo.driver
+
+      - name: Build widestereo-bridge
+        run: |
+          clang -O3 -arch x86_64 -mmacosx-version-min=11.0 \
+            src/widestereo_bridge.c \
+            -framework CoreAudio \
+            -framework AudioToolbox \
+            -framework CoreFoundation \
+            -o dist/widestereo-bridge
+          codesign --force --sign - dist/widestereo-bridge
+          cp install.sh uninstall.sh dist/
+          chmod +x dist/install.sh dist/uninstall.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WideStereo-Driver-macos-x86_64
+          path: dist
